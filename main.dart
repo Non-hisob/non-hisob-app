@@ -299,7 +299,7 @@ class _HomeShellState extends State<HomeShell> {
     setState(() {});
   }
 
-  List<Map<String, dynamic>> get _sales =>
+  List> get _sales =>
       ((_db['sales'] as List?) ?? []).map((e) => Map<String, dynamic>.from(e)).toList();
 
   List<String> get _stores =>
@@ -572,3 +572,6 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 }
+
+
+
