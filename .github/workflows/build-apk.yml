@@ -16,16 +16,11 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-
-      - name: Check repository files
-        run: |
-          ls -la
-          ls -la lib || true
 
       - name: Initialize Android project if missing
         run: |
@@ -33,14 +28,21 @@ jobs:
             flutter create --platforms=android --org=online.mykassa .
           fi
 
+      - name: Ensure internet permission
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ] && ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
+            sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' "$MANIFEST"
+          fi
+
       - name: Install packages
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --no-tree-shake-icons
 
       - name: Build AAB
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --no-tree-shake-icons
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -57,5 +59,6 @@ jobs:
           name: non-hisob-aab
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: ignore
+          
           
           
